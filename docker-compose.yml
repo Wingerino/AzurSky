@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4   # PostgreSQL + PostGIS (geo queries later in the project)
+    environment:
+      POSTGRES_DB: azursky
+      POSTGRES_USER: azursky
+      POSTGRES_PASSWORD: azursky
+    ports:
+      - "5432:5432"
+    volumes:
+      - azursky-db:/var/lib/postgresql/data
+
+volumes:
+  azursky-db:

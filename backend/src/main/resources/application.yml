@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: azursky
+  config:
+    # Reads OPENSKY_CLIENT_ID etc. from the .env file at the project root (if present)
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/azursky}
+    username: ${DB_USER:azursky}
+    password: ${DB_PASSWORD:azursky}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema comes from Flyway, Hibernate only checks it
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+azursky:
+  opensky:
+    base-url: https://opensky-network.org/api
+    auth-url: https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token
+    client-id: ${OPENSKY_CLIENT_ID:}
+    client-secret: ${OPENSKY_CLIENT_SECRET:}
+    # Côte d'Azur around Nice airport (LFMN): roughly Cannes to Menton, 0.7 sq° = 1 credit per call
+    bounding-box:
+      lamin: 43.35
+      lomin: 6.80
+      lamax: 44.05
+      lomax: 7.80
+  ingest:
+    enabled: true
+    # Anonymous: 400 credits/day -> no more often than every ~4 min (PT5M is safe).
+    # With an OpenSky API client: 4000 credits/day -> PT1M is fine.
+    interval: ${INGEST_INTERVAL:PT5M}
