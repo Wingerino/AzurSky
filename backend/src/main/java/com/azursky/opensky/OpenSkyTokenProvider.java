@@ -29,9 +29,9 @@ public class OpenSkyTokenProvider {
     private String cachedToken;
     private Instant expiresAt = Instant.EPOCH;
 
-    public OpenSkyTokenProvider(OpenSkyProperties properties, RestClient.Builder builder) {
+    public OpenSkyTokenProvider(OpenSkyProperties properties) {
         this.properties = properties;
-        this.restClient = builder.build();
+        this.restClient = RestClient.create();
         if (!properties.hasCredentials()) {
             log.warn("OpenSky credentials not set: running anonymously (400 credits/day)");
         }

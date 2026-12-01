@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: azursky
       POSTGRES_PASSWORD: azursky
     ports:
-      - "5432:5432"
+      - "5433:5432"   # 5433 on the host, in case a local PostgreSQL already uses 5432
     volumes:
       - azursky-db:/var/lib/postgresql/data
 

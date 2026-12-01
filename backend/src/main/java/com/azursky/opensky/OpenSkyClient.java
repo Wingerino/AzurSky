@@ -14,11 +14,10 @@ public class OpenSkyClient {
     private final RestClient restClient;
 
     public OpenSkyClient(OpenSkyProperties properties,
-                         OpenSkyTokenProvider tokenProvider,
-                         RestClient.Builder builder) {
+                         OpenSkyTokenProvider tokenProvider) {
         this.properties = properties;
         this.tokenProvider = tokenProvider;
-        this.restClient = builder.baseUrl(properties.baseUrl()).build();
+        this.restClient = RestClient.builder().baseUrl(properties.baseUrl()).build();
     }
 
     /** All aircraft currently inside the configured bounding box. */
