@@ -1,10 +1,11 @@
 package com.azursky.opensky;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import org.junit.jupiter.api.Test;
 
 class StateVectorTest {
@@ -40,12 +41,68 @@ class StateVectorTest {
     }
 
     @Test
+    void climbingAircraftIsDetected() {
+        List<Object> raw = rawAirFrance();
+        raw.set(11, 5); // vertical rate: +5 m/s, climbing
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat(s.isClimbing()).isTrue();
+    }
+
+    @Test
+    void descendingAircraftIsNotClimbing() {
+        List<Object> raw = rawAirFrance(); // vertical rate is already -4.2 m/s (descending)
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat(s.isClimbing()).isFalse();
+    }
+
+    @Test
+    void unknownVerticalRateIsNotClimbing() {
+        List<Object> raw = rawAirFrance();
+        raw.set(11, null);   // vertical rate unknown
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat(s.isClimbing()).isFalse();
+    }
+    
+    @Test
+    void altitudeIsConvertedToFeet() {
+        List<Object> raw = rawAirFrance(); // altitude is 1219.2 m
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat((s.altitudeInFeet()).get()).isCloseTo(4000.0, within(0.1));
+    }
+
+    @Test
+    void missingAltitudeGivesEmptyOptional() {
+        List<Object> raw = rawAirFrance(); 
+        raw.set(7, null);
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat(s.altitudeInFeet()).isEmpty();
+    }
+
+    @Test
+    void integerAltitudeIsConvertedToFeet() {
+        List<Object> raw = rawAirFrance(); // integer instead of 1200.0
+        raw.set(7, 1200);
+
+        StateVector s = StateVector.fromRaw(raw);
+
+        assertThat((s.altitudeInFeet()).get()).isCloseTo(3937.0, within(0.1));
+    }
+
+    @Test
     void blankCallsignBecomesNull() {
         List<Object> raw = rawAirFrance();
         raw.set(1, "        ");
 
         assertThat(StateVector.fromRaw(raw).callsign()).isNull();
     }
-
-    // TODO: add a test for an integer altitude (JSON may send 1200 instead of 1200.0).
 }

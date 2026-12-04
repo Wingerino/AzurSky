@@ -2,6 +2,7 @@ package com.azursky.opensky;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One aircraft at one moment. Field positions follow the OpenSky docs:
@@ -20,6 +21,8 @@ public record StateVector(
         Double trueTrack,
         Double verticalRate
 ) {
+    private static final double CLIMB_THRESHOLD_MPS = 1.0; // meters per second
+    private static final double FEET_PER_METER = 3.28084;
 
     public static StateVector fromRaw(List<Object> raw) {
         return new StateVector(
@@ -40,6 +43,14 @@ public record StateVector(
     /** Some aircraft are received without a position; we can't put those on a map. */
     public boolean hasPosition() {
         return latitude != null && longitude != null;
+    }
+
+    public boolean isClimbing() {
+        return verticalRate != null && verticalRate > CLIMB_THRESHOLD_MPS;
+    }
+
+    public Optional<Double> altitudeInFeet() {
+        return baroAltitude == null ? Optional.empty() : Optional.of(baroAltitude * FEET_PER_METER);
     }
 
     private static Double toDouble(Object value) {
