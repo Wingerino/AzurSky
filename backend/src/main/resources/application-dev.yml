@@ -1,0 +1,4 @@
+logging:
+  level:
+    com.azursky: DEBUG
+    org.hibernate.SQL: DEBUG
