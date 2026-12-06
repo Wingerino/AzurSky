@@ -1,13 +1,20 @@
 package com.azursky.opensky;
 
-import com.azursky.config.OpenSkyProperties;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import com.azursky.config.OpenSkyProperties;
+
 
 /** Calls the OpenSky REST API. */
 @Component
 public class OpenSkyClient {
+    private static final Logger log = LoggerFactory.getLogger(OpenSkyClient.class);
 
     private final OpenSkyProperties properties;
     private final OpenSkyTokenProvider tokenProvider;
@@ -33,10 +40,14 @@ public class OpenSkyClient {
                         .build())
                 .headers(headers -> tokenProvider.token().ifPresent(headers::setBearerAuth))
                 .retrieve()
+                .onStatus(status -> status.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS),
+                    (req, res) -> {
+                        String retryAfter = res.getHeaders().getFirst("X-Rate-Limit-Retry-After-Seconds");
+                        log.warn("OpenSky rate limit reached, retry in {} s", retryAfter);
+                        throw new IllegalStateException("OpenSky rate limit reached");
+                    }
+                )
                 .body(StatesResponse.class);
-
-        // TODO: on HTTP 429 OpenSky sends the header
-        //  X-Rate-Limit-Retry-After-Seconds. Catch it and log how long to wait.
 
         if (response == null) {
             return List.of();
