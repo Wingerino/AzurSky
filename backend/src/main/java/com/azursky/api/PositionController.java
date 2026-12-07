@@ -22,14 +22,15 @@ public class PositionController {
         this.repository = repository;
     }
 
-    /** GET /api/positions/latest?minutes=15 — one point per aircraft, for the live map. */
+    /** GET /api/positions/latest?minutes=15&airborneOnly=true — one point per aircraft, for the live map. */
     @GetMapping("/latest")
-    public List<PositionDto> latest(@RequestParam(defaultValue = "15") int minutes) {
+    public List<PositionDto> latest(@RequestParam(defaultValue = "15") int minutes,
+                                    @RequestParam(defaultValue = "false") boolean airborneOnly) {
         Instant since = Instant.now().minus(Duration.ofMinutes(minutes));
         return repository.findLatestPerAircraftSince(since).stream()
+                .filter(p -> !airborneOnly || !p.isOnGround())
                 .map(PositionDto::from)
                 .toList();
-        // TODO: add ?airborneOnly=true to hide aircraft on the ground.
     }
 
     /** What the API returns: we don't expose the JPA entity directly. */
