@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,6 +30,15 @@ public class PositionController {
         Instant since = Instant.now().minus(Duration.ofMinutes(minutes));
         return repository.findLatestPerAircraftSince(since).stream()
                 .filter(p -> !airborneOnly || !p.isOnGround())
+                .map(PositionDto::from)
+                .toList();
+    }
+
+    /** GET /api/positions/{icao24}/track — all points of one aircraft in the last hour, oldest first. */
+    @GetMapping("/{icao24}/track")
+    public List<PositionDto> track(@PathVariable String icao24) {
+        Instant since = Instant.now().minus(Duration.ofHours(1));
+        return repository.findByIcao24AndObservedAtAfterOrderByObservedAtAsc(icao24, since).stream()
                 .map(PositionDto::from)
                 .toList();
     }

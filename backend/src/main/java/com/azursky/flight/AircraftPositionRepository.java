@@ -16,7 +16,7 @@ public interface AircraftPositionRepository extends JpaRepository<AircraftPositi
             ORDER BY icao24, observed_at DESC
             """, nativeQuery = true)
     List<AircraftPosition> findLatestPerAircraftSince(@Param("since") Instant since);
-    
+
     /** Number of distinct aircraft seen since the given moment. */
     @Query(value = """
             SELECT COUNT(DISTINCT icao24) AS uniqueAircraft
@@ -24,4 +24,7 @@ public interface AircraftPositionRepository extends JpaRepository<AircraftPositi
             WHERE observed_at >= :since
             """, nativeQuery = true)
     long countDistinctAircraftSince(@Param("since") Instant since);
+
+    /** All positions of one aircraft since the given moment, oldest first. */
+    List<AircraftPosition> findByIcao24AndObservedAtAfterOrderByObservedAtAsc(String icao24, Instant since);
 }
